@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle do Placar</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #222; color: #fff; }
+        .flex { display: flex; justify-content: center; gap: 40px; margin-top: 50px; }
+        button { padding: 20px 40px; font-size: 24px; cursor: pointer; border-radius: 10px; border: none; background: #007bff; color: white; }
+        button.sub { background: #dc3545; }
+        h2 { font-size: 48px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <h1>Painel de Controle do Placar</h1>
+
+    <div class="flex">
+        <div>
+            <h3>CASA</h3>
+            <h2 id="scoreCasa">0</h2>
+            <button onclick="mudarGols('casa', 1)">+1</button>
+            <button class="sub" onclick="mudarGols('casa', -1)">-1</button>
+        </div>
+        <div>
+            <h3>FORA</h3>
+            <h2 id="scoreFora">0</h2>
+            <button onclick="mudarGols('fora', 1)">+1</button>
+            <button class="sub" onclick="mudarGols('fora', -1)">-1</button>
+        </div>
+    </div>
+
+    <script>
+        // SUBSTITUA PELO LINK DA SUA API DEPOIS DE SUBIR NO RENDER
+        const API_URL = "http://localhost:3000"; 
+        
+        let golsCasa = 0;
+        let golsFora = 0;
+
+        async function mudarGols(time, valor) {
+            if (time === 'casa') {
+                golsCasa = Math.max(0, golsCasa + valor);
+                document.getElementById('scoreCasa').innerText = golsCasa;
+                enviarDados({ gols_casa: golsCasa });
+            } else {
+                golsFora = Math.max(0, golsFora + valor);
+                document.getElementById('scoreFora').innerText = golsFora;
+                enviarDados({ gols_fora: golsFora });
+            }
+        }
+
+        async function enviarDados(dados) {
+            try {
+                await fetch(`${API_URL}/atualizar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+            } catch (error) {
+                console.error("Erro ao enviar dados para a API:", error);
+            }
+        }
+    </script>
+</body>
+</html>
